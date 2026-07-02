@@ -14,27 +14,19 @@ const state = {
     currentPage: 1,
   },
   settings: {}, // Holds environment settings fetched from server
-  autoRefreshInterval: null,
 };
 
 document.addEventListener('DOMContentLoaded', () => {
   lucide.createIcons();
-  
+
   initApp();
   setupEventListeners();
-  startAutoRefresh();
 });
 
 async function initApp() {
   await fetchSettings();
   await fetchMetadata();
   await loadIncidentsData();
-}
-
-function startAutoRefresh() {
-  state.autoRefreshInterval = setInterval(() => {
-    loadIncidentsData(true);
-  }, 10000);
 }
 
 async function loadIncidentsData(silent = false) {
@@ -209,6 +201,19 @@ function renderIncidents(data) {
       `
       : '';
       
+    const hasInfo = incident.info && (typeof incident.info !== 'object' || Object.keys(incident.info).length > 0);
+    const infoHtml = hasInfo
+      ? `
+        <div class="collapsible-wrapper">
+          <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+            <i data-lucide="chevron-right"></i>
+            <span>View Details</span>
+          </button>
+          <pre class="collapsible-content info-content">${escapeHTML(typeof incident.info === 'object' ? JSON.stringify(incident.info, null, 2) : String(incident.info))}</pre>
+        </div>
+      `
+      : '';
+
     const notesHtml = incident.notes
       ? `
         <div class="notes-content-box" style="display: block;">
@@ -245,6 +250,7 @@ function renderIncidents(data) {
     card.innerHTML = `
       <div class="incident-meta-row">
         <div class="meta-left">
+          ${incident.incidentKey ? `<span class="incident-key">${escapeHTML(incident.incidentKey)}</span>` : ''}
           <span class="service-tag">${escapeHTML(incident.serviceName)}</span>
           <span class="env-tag ${envClass}">${incident.environment.toUpperCase()}</span>
           <span class="badge-sev ${incident.severity}">${incident.severity}</span>
@@ -258,10 +264,11 @@ function renderIncidents(data) {
         </div>
       </div>
       
-      <div class="incident-message">${escapeHTML(incident.errorMessage)}</div>
+      <div class="incident-message">${escapeHTML(incident.message)}</div>
       
-      ${incident.transactionId ? `<div class="transaction-tag">TXID: ${escapeHTML(incident.transactionId)}</div>` : ''}
-      
+      ${incident.transactionIds && incident.transactionIds.length ? `<div class="transaction-tag">TXID: ${escapeHTML(incident.transactionIds.join(', '))}</div>` : ''}
+
+      ${infoHtml}
       ${exceptionHtml}
       ${notesHtml}
       
@@ -487,7 +494,7 @@ async function fetchSimulationLogs() {
         <div><strong>Service:</strong> ${escapeHTML(log.incident.serviceName)} (${log.incident.severity})</div>
         <div><strong>Env:</strong> ${log.incident.environment.toUpperCase()}</div>
         ${log.customMessagePrefix ? `<div><strong>Prefix:</strong> <span style="color:#0f766e;">${escapeHTML(log.customMessagePrefix)}</span></div>` : ''}
-        <div><strong>Message:</strong> ${escapeHTML(log.incident.errorMessage)}</div>
+        <div><strong>Message:</strong> ${escapeHTML(log.incident.message)}</div>
       `;
       logsContainer.appendChild(card);
     });
@@ -533,7 +540,7 @@ async function triggerMockIncident() {
     serviceName: selectedService,
     environment: selectedEnv,
     severity: selectedSev,
-    errorMessage: selectedMsg,
+    message: selectedMsg,
     transactionId: `tx-${Math.floor(100000 + Math.random() * 900000)}`,
     timestamp: new Date().toISOString()
   };

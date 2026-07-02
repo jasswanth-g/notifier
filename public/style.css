@@ -71,12 +71,11 @@ body {
 
 /* Layout App Container */
 .app-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px;
+  width: 100%;
+  padding: 20px 28px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 /* Header */
@@ -146,40 +145,6 @@ body {
   border-radius: 50%;
 }
 
-/* Multi-Page Navigation Bar */
-.nav-tabs {
-  display: flex;
-  gap: 4px;
-  background: #f1f5f9;
-  border: 1px solid var(--border-color);
-  padding: 3px;
-  border-radius: 8px;
-}
-
-.nav-link {
-  font-family: var(--font-primary);
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  color: var(--text-secondary);
-  padding: 6px 12px;
-  border-radius: 6px;
-  transition: var(--transition-smooth);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.nav-link:hover {
-  color: var(--text-primary);
-}
-
-.nav-link.active {
-  color: var(--text-primary);
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-}
-
 /* Buttons */
 .btn {
   font-family: var(--font-primary);
@@ -228,95 +193,6 @@ body {
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-/* Stats Cards Grid */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-.stat-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  box-shadow: var(--shadow-sm);
-}
-
-.stat-icon-wrapper {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-}
-
-.stat-icon-wrapper.blue { background: rgba(37, 99, 235, 0.06); color: var(--color-info); }
-.stat-icon-wrapper.orange { background: rgba(234, 88, 12, 0.06); color: var(--color-error); }
-.stat-icon-wrapper.red { background: rgba(225, 29, 72, 0.06); color: var(--color-critical); }
-.stat-icon-wrapper.green { background: rgba(5, 150, 105, 0.06); color: var(--status-resolved); }
-
-.stat-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-label {
-  font-size: 12px;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.stat-value {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--text-primary);
-}
-
-/* Charts Panel */
-.charts-panel {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 16px;
-}
-
-@media (max-width: 900px) {
-  .charts-panel {
-    grid-template-columns: 1fr;
-  }
-}
-
-.chart-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 18px;
-  box-shadow: var(--shadow-sm);
-}
-
-.chart-header {
-  margin-bottom: 12px;
-  border-bottom: 1px solid #f1f5f9;
-  padding-bottom: 10px;
-}
-
-.chart-header h3 {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.chart-wrapper {
-  position: relative;
-  height: 220px;
-  width: 100%;
 }
 
 /* Main Layout details */
@@ -475,6 +351,18 @@ body {
   flex-wrap: wrap;
 }
 
+.incident-key {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--neon-purple);
+  background: rgba(124, 58, 237, 0.06);
+  border: 1px solid rgba(124, 58, 237, 0.12);
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+}
+
 .service-tag {
   font-weight: 700;
   font-size: 12px;
@@ -577,6 +465,11 @@ body {
   overflow-x: auto;
   white-space: pre-wrap;
   max-height: 200px;
+}
+
+/* Arbitrary `info` payload renders neutral, not error-red */
+.collapsible-content.info-content {
+  color: var(--text-primary);
 }
 
 .notes-content-box {
@@ -781,72 +674,6 @@ body {
 
 #page-num { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
 
-/* Dashboard-Specific Previews */
-.recent-issues-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.recent-issues-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.recent-issues-header h3 { font-size: 14px; font-weight: 700; }
-
-.recent-issue-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.recent-issue-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  box-shadow: var(--shadow-sm);
-  transition: var(--transition-smooth);
-}
-.recent-issue-card:hover {
-  background: var(--bg-main);
-  border-color: var(--border-color-hover);
-}
-
-.recent-issue-card.critical { border-left: 3px solid var(--color-critical); }
-.recent-issue-card.error { border-left: 3px solid var(--color-error); }
-.recent-issue-card.warning { border-left: 3px solid var(--color-warning); }
-.recent-issue-card.info { border-left: 3px solid var(--color-info); }
-
-.recent-issue-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.recent-issue-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.recent-issue-message {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary);
-  word-break: break-word;
-}
-
-.recent-issue-time {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
 /* Left Sidebar for Environments */
 .env-sidebar {
   display: flex;
@@ -994,4 +821,121 @@ body {
 
 .settings-box-body textarea:focus {
   border-color: #94a3b8;
+}
+
+/* ----------------------------------------------------
+   Loading, Empty & Error States
+---------------------------------------------------- */
+.loading-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 56px 24px;
+  background: var(--bg-card);
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  color: var(--text-secondary);
+}
+
+.empty-state h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.empty-state p {
+  font-size: 13px;
+  color: var(--text-muted);
+  max-width: 340px;
+}
+
+/* Simulation drawer empty state stays compact */
+.simulation-logs .empty-state {
+  padding: 32px 16px;
+  font-size: 12px;
+  border-style: dashed;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--neon-blue);
+  animation: spin 0.7s linear infinite;
+}
+
+.loading-state p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ----------------------------------------------------
+   Animations
+---------------------------------------------------- */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes modal-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* ----------------------------------------------------
+   UI Polish
+---------------------------------------------------- */
+
+/* Sticky header keeps controls in reach while scrolling the feed */
+.app-header {
+  position: sticky;
+  top: 12px;
+  z-index: 50;
+}
+
+/* Live status dot actually pulses now */
+.pulse-dot {
+  animation: pulse-glow 1.8s ease-in-out infinite;
+}
+
+/* Refresh button icon spins on hover for tactile feedback */
+#btn-refresh:hover i {
+  animation: spin 0.7s linear infinite;
+}
+
+/* Incident cards lift slightly on hover */
+.incident-card:hover {
+  border-color: var(--border-color-hover);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+}
+
+/* Modal & drawer entrance animations */
+.modal-card {
+  animation: modal-enter 0.2s ease-out;
+}
+
+.drawer-content {
+  animation: drawer-slide 0.22s ease-out;
+}
+
+@keyframes drawer-slide {
+  from { transform: translateX(24px); opacity: 0.4; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+/* Responsive: collapse sidebar layout on narrow screens */
+@media (max-width: 820px) {
+  .app-container { padding: 16px; }
+  .main-content { grid-template-columns: 1fr !important; }
+  .app-header { flex-wrap: wrap; gap: 12px; }
 }

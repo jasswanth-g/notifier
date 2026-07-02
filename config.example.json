@@ -1,0 +1,30 @@
+{
+  "redis": {
+    "url": "rediss://default:your-password@your-host.example.com:6379",
+    "keyPrefix": "pulse"
+  },
+  "teams": {
+    "webhookUrl": "https://your-teams-or-power-automate-webhook-url"
+  },
+  "incidentKey": {
+    "padding": 6,
+    "envPrefixes": {
+      "production": "PROD",
+      "testing": "TEST",
+      "development": "DEV"
+    }
+  },
+  "indices": {
+    "order": {
+      "key": "incidents:index",
+      "sortBy": "lastOccurrence"
+    },
+    "dedup": {
+      "key": "active",
+      "field": "fingerprint"
+    },
+    "filter": {
+      "fields": ["serviceName", "environmentKey", "severity", "status"]
+    }
+  }
+}
