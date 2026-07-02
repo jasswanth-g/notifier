@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pulse | Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Glow Accents -->
+  <div class="glow-bg-1"></div>
+  <div class="glow-bg-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">
+          <i data-lucide="activity" class="pulse-icon"></i>
+        </div>
+        <div>
+          <h1>PULSE</h1>
+          <p class="brand-tagline">Centralized Incident Notification Service</p>
+        </div>
+      </div>
+      
+      <!-- Top Navigation Tabs -->
+      <nav class="nav-tabs">
+        <a href="index.html" class="nav-link active">
+          <i data-lucide="layout-dashboard" style="width: 16px; height: 16px;"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="issues.html" class="nav-link">
+          <i data-lucide="alert-circle" style="width: 16px; height: 16px;"></i>
+          <span>Issues Log</span>
+        </a>
+      </nav>
+      
+      <div class="header-actions">
+        <button id="btn-refresh" class="btn btn-secondary">
+          <i data-lucide="rotate-cw"></i>
+          <span>Refresh</span>
+        </button>
+        <div class="refresh-indicator">
+          <div class="pulse-dot"></div>
+          <span>Auto-refreshing (10s)</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats Grid -->
+    <section class="stats-grid">
+      <div class="stat-card" id="stat-total">
+        <div class="stat-icon-wrapper blue">
+          <i data-lucide="alert-triangle"></i>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">Total Unique Incidents</span>
+          <span class="stat-value" id="val-total-incidents">0</span>
+        </div>
+      </div>
+      
+      <div class="stat-card" id="stat-active">
+        <div class="stat-icon-wrapper orange">
+          <i data-lucide="shield-alert"></i>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">Active Incidents</span>
+          <span class="stat-value" id="val-active-incidents">0</span>
+        </div>
+      </div>
+
+      <div class="stat-card" id="stat-critical">
+        <div class="stat-icon-wrapper red">
+          <i data-lucide="flame"></i>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">Critical Incidents</span>
+          <span class="stat-value" id="val-critical-incidents">0</span>
+        </div>
+      </div>
+
+      <div class="stat-card" id="stat-resolved">
+        <div class="stat-icon-wrapper green">
+          <i data-lucide="check-circle-2"></i>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">Resolution Rate</span>
+          <span class="stat-value" id="val-resolution-rate">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Panel -->
+    <section class="charts-panel">
+      <div class="chart-card large">
+        <div class="chart-header">
+          <h3>Incident Trend (Last 30 Days)</h3>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="chart-trend"></canvas>
+        </div>
+      </div>
+      
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Severity Ratio</h3>
+        </div>
+        <div class="chart-wrapper doughnut">
+          <canvas id="chart-severity"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Layout Dashboard Details -->
+    <main class="main-content" style="grid-template-columns: 2fr 1fr;">
+      
+      <!-- Recent Active Issues Preview Widget -->
+      <section class="recent-issues-section">
+        <div class="recent-issues-header">
+          <h3>Recent Active Issues</h3>
+          <a href="issues.html" class="btn btn-secondary btn-sm">
+            <span>View Issues Log</span>
+            <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+          </a>
+        </div>
+        
+        <div id="recent-issues-list" class="recent-issue-list">
+          <div class="loading-state">
+            <div class="spinner"></div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Top Distressed Services Panel -->
+      <section class="chart-card" style="height: 100%;">
+        <div class="chart-header">
+          <h3>Top Distressed Services</h3>
+        </div>
+        <div id="distressed-services-list" style="display: flex; flex-direction: column; gap: 14px;">
+          <!-- Dynamically populated -->
+          <p style="color: var(--text-secondary); text-align: center; font-size: 13px; padding: 20px 0;">No active services reported.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Custom Dashboard Script -->
+  <script src="dashboard.js" type="module"></script>
+</body>
+</html>
