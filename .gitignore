@@ -3,11 +3,3 @@ node_modules/
 
 # Local configuration and credentials
 config.json
-
-# Local database storage and configurations
-incidents.json
-settings.json
-
-# Simulation logs
-logs/
-*.log

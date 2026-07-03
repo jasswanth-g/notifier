@@ -52,7 +52,7 @@ Full payload with all optional fields:
 | Field | Required | Type | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `serviceName` | **Yes** | string | — | Name of the reporting service, e.g. `PaymentService`. |
-| `environment` | **Yes** | string | — | Where it happened. Accepts anything; normalized to `production` / `testing` / `development` (matches on `prod`, `test`/`stage`, else `development`). |
+| `environment` | **Yes** | string | — | Where it happened. Accepts anything; normalized to `production` / `staging` / `testing` / `development` (matches on `prod`, `stage`, `test`, else `development`). |
 | `message` | **Yes** | string | — | Short summary of the error/condition. Drives grouping (see Deduplication). |
 | `severity` | No | string | `critical` | One of `info`, `warning`, `error`, `critical`. **Case-insensitive** (`CRITICAL` = `critical`). |
 | `info` | No | any JSON | `null` | Any structured context you want to attach (object, values, IDs…). Stored **exactly as sent** and shown under "View Details". |

@@ -22,6 +22,7 @@
     "padding": 6,
     "envPrefixes": {
       "production": "PROD",
+      "staging": "STG",
       "testing": "TEST",
       "development": "DEV"
     }

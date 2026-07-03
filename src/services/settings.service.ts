@@ -2,7 +2,7 @@
 import * as repo from '../repositories/settings.repository';
 import type { Settings, EnvironmentKey } from '../types';
 
-const ENV_KEYS: EnvironmentKey[] = ['production', 'testing', 'development'];
+const ENV_KEYS: EnvironmentKey[] = ['production', 'staging', 'testing', 'development'];
 
 export async function get(): Promise<Settings> {
   return repo.get();

@@ -2,7 +2,7 @@
 
 export type Severity = 'info' | 'warning' | 'error' | 'critical';
 export type Status = 'Open' | 'Acknowledged' | 'Resolved';
-export type EnvironmentKey = 'production' | 'testing' | 'development';
+export type EnvironmentKey = 'production' | 'testing' | 'staging' | 'development';
 
 export interface Incident {
   schemaVersion: number;

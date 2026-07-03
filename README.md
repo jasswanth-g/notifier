@@ -40,7 +40,7 @@ All configuration lives in a single **`config.json`** (gitignored — copy from 
   },
   "incidentKey": {
     "padding": 6,
-    "envPrefixes": { "production": "PROD", "testing": "TEST", "development": "DEV" }
+    "envPrefixes": { "production": "PROD", "staging": "STG", "testing": "TEST", "development": "DEV" }
   },
   "indices": {
     "order": { "key": "incidents:index", "sortBy": "lastOccurrence" },
@@ -105,7 +105,7 @@ To report an error, make a `POST` request to `http://<pulse-host>:3000/api/incid
 | Parameter | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
 | `serviceName` | `string` | **Yes** | The microservice identifier (e.g. `BillingEngine`). |
-| `environment` | `string` | **Yes** | Host environment (normalized to `production`/`testing`/`development`). |
+| `environment` | `string` | **Yes** | Host environment (normalized to `production`/`staging`/`testing`/`development`). |
 | `message` | `string` | **Yes** | High-level summary of the error. (`errorMessage` accepted as a legacy alias.) |
 | `severity` | `string` | No | `info`, `warning`, `error`, or `critical`. **Defaults to `critical`.** `info` is stored but never notifies. |
 | `info` | `object`/any | No | Any JSON the sender wants attached — stored in Redis verbatim and shown under "View Details". |

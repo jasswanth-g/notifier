@@ -381,6 +381,8 @@ body {
   letter-spacing: 0.03em;
 }
 .env-tag.prod { background: rgba(225, 29, 72, 0.05); color: #e11d48; border: 1px solid rgba(225, 29, 72, 0.1); }
+.env-tag.production { background: rgba(225, 29, 72, 0.05); color: #e11d48; border: 1px solid rgba(225, 29, 72, 0.1); }
+.env-tag.staging { background: rgba(124, 58, 237, 0.05); color: #7c3aed; border: 1px solid rgba(124, 58, 237, 0.1); }
 .env-tag.testing { background: rgba(217, 119, 6, 0.05); color: #d97706; border: 1px solid rgba(217, 119, 6, 0.1); }
 .env-tag.development { background: rgba(37, 99, 235, 0.05); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.1); }
 
@@ -736,6 +738,12 @@ body {
   background: #ffe4e6; /* Soft red */
   border-color: #fecdd3;
   color: #e11d48;
+}
+
+.env-tab-btn.active[data-env="staging"] {
+  background: #ede9fe; /* Soft violet */
+  border-color: #ddd6fe;
+  color: #7c3aed;
 }
 
 .env-tab-btn.active[data-env="testing"] {

@@ -4,6 +4,7 @@ import type { EnvironmentKey } from '../types';
 export function getNormalizedEnvKey(envString: string): EnvironmentKey {
   const env = (envString || '').trim().toLowerCase();
   if (env.includes('prod')) return 'production';
-  if (env.includes('test') || env.includes('stage')) return 'testing';
+  if (env.includes('test')) return 'testing';
+  if (env.includes('stag')) return 'staging'; // matches "stage" and "staging"
   return 'development';
 }

@@ -46,7 +46,7 @@ export const teamsWebhookUrl = config.teams?.webhookUrl || '';
 export const storeConfig = {
   prefix: config.redis?.keyPrefix || 'pulse',
   keyPad: config.incidentKey?.padding || 6,
-  envPrefixes: config.incidentKey?.envPrefixes || { production: 'PROD', testing: 'TEST', development: 'DEV' },
+  envPrefixes: config.incidentKey?.envPrefixes || { production: 'PROD', staging: 'STG', testing: 'TEST', development: 'DEV' },
   order: config.indices?.order || { key: 'incidents:index', sortBy: 'lastOccurrence' },
   dedup: config.indices?.dedup || { key: 'active', field: 'fingerprint' },
   filterFields: config.indices?.filter?.fields || ['serviceName', 'environmentKey', 'severity', 'status'],

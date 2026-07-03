@@ -18,10 +18,6 @@ export function getClient(): RedisClient {
   return client;
 }
 
-export function isReady(): boolean {
-  return !!client && client.isReady;
-}
-
 export async function ping(): Promise<string> {
   return getClient().ping();
 }

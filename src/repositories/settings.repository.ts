@@ -9,6 +9,10 @@ export function defaultSettings(): Settings {
       notificationsEnabled: true,
       customMessage: '[PROD ALERT] Attention: A critical error was detected in Production!',
     },
+    staging: {
+      notificationsEnabled: false,
+      customMessage: '[STAGING ALERT] Pre-production exception logged.',
+    },
     testing: {
       notificationsEnabled: false,
       customMessage: '[TEST ALERT] Standard testing exception logged.',
@@ -22,7 +26,9 @@ export function defaultSettings(): Settings {
 
 export async function get(): Promise<Settings> {
   const raw = await getClient().get(k('settings'));
-  return raw ? (JSON.parse(raw) as Settings) : defaultSettings();
+  const stored = raw ? (JSON.parse(raw) as Partial<Settings>) : {};
+  // Backfill any env keys missing from stored settings (e.g. newly added "staging")
+  return { ...defaultSettings(), ...stored };
 }
 
 export async function set(settings: Settings): Promise<Settings> {
