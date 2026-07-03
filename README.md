@@ -15,9 +15,7 @@ Pulse is a lightweight, centralized incident notification service for microservi
 
 ## Configuration
 
-Pulse reads two files. Both are gitignored — copy the provided `*.example` files to get started.
-
-### `config.json` — connections & identity (copy from `config.example.json`)
+All configuration lives in a single **`config.json`** (gitignored — copy from `config.example.json`):
 
 ```json
 {
@@ -27,6 +25,18 @@ Pulse reads two files. Both are gitignored — copy the provided `*.example` fil
   },
   "teams": {
     "webhookUrl": "https://your-teams-or-power-automate-webhook-url"
+  },
+  "app": {
+    "port": 3000,
+    "url": "http://localhost:3000"
+  },
+  "smtp": {
+    "host": "",
+    "port": 587,
+    "user": "",
+    "pass": "",
+    "from": "\"Pulse Incident Service\" <noreply@incidents.local>",
+    "notificationEmail": ""
   },
   "incidentKey": {
     "padding": 6,
@@ -43,23 +53,10 @@ Pulse reads two files. Both are gitignored — copy the provided `*.example` fil
 - **`redis.url`** — connection string (`redis://` or `rediss://` for TLS). **Required.**
 - **`redis.keyPrefix`** — namespace for all keys (default `pulse`).
 - **`teams.webhookUrl`** — Teams / Power Automate incoming webhook. Omit to disable Teams alerts.
+- **`app`** — HTTP port and the public URL used in alert links.
+- **`smtp`** — optional email alerting; leave `host`/`notificationEmail` blank to disable.
 - **`incidentKey`** — controls the generated human incident IDs (see below).
 - **`indices`** — Redis indices Pulse maintains for ordering, dedup, and filtering.
-
-### `.env` — app & email (copy from `.env.example`)
-
-```env
-PORT=3000
-APP_URL=http://localhost:3000
-
-# Email SMTP Alerting (Optional)
-SMTP_HOST=smtp.mailgun.org
-SMTP_PORT=587
-SMTP_USER=alerts@company.com
-SMTP_PASS=securepassword
-SMTP_FROM="Pulse Incident Service" <noreply@incidents.local>
-NOTIFICATION_EMAIL=oncall-team@company.com
-```
 
 ---
 
@@ -75,7 +72,6 @@ npm install
 
 # Configure connections
 cp config.example.json config.json   # then edit redis.url + teams.webhookUrl
-cp .env.example .env                 # optional: PORT / APP_URL / SMTP
 
 # Start the service (runs on http://localhost:3000)
 npm start

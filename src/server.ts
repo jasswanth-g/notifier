@@ -2,7 +2,7 @@
 import { createApp } from './app';
 import * as redis from './config/redis';
 import * as settingsService from './services/settings.service';
-import { env, storeConfig } from './config/index';
+import { app as appConfig, storeConfig } from './config/index';
 
 async function start(): Promise<void> {
   try {
@@ -16,13 +16,13 @@ async function start(): Promise<void> {
     process.exit(1);
   }
 
-  const app = createApp();
-  app.listen(env.PORT, () => {
+  const server = createApp();
+  server.listen(appConfig.port, () => {
     console.log('====================================================');
     console.log('Pulse — The heartbeat of your microservices');
     console.log('Store         : Redis');
-    console.log(`API docs      : http://localhost:${env.PORT}/api-docs`);
-    console.log(`Running on    : http://localhost:${env.PORT}`);
+    console.log(`API docs      : http://localhost:${appConfig.port}/api-docs`);
+    console.log(`Running on    : http://localhost:${appConfig.port}`);
     console.log('====================================================');
   });
 }

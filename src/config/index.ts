@@ -1,10 +1,7 @@
-// Central configuration: merges config.json (connections/identity) with .env (app/SMTP).
+// Central configuration — everything lives in config.json (no .env).
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
-
-dotenv.config();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..');
@@ -12,6 +9,8 @@ const ROOT = path.join(__dirname, '..', '..');
 interface AppConfig {
   redis: { url: string; keyPrefix?: string };
   teams?: { webhookUrl?: string };
+  app?: { port?: number; url?: string };
+  smtp?: { host?: string; port?: number; user?: string; pass?: string; from?: string; notificationEmail?: string };
   incidentKey?: { padding?: number; envPrefixes?: Record<string, string> };
   indices?: {
     order?: { key: string; sortBy: string };
@@ -27,20 +26,21 @@ export const paths = {
   public: path.join(ROOT, 'public'),
 };
 
-export const env = {
-  PORT: process.env.PORT || 3000,
-  APP_URL: process.env.APP_URL || 'http://localhost:3000',
-  // Teams webhook lives in config.json (falls back to env for compatibility)
-  TEAMS_WEBHOOK_URL: config.teams?.webhookUrl || process.env.TEAMS_WEBHOOK_URL || '',
-  SMTP: {
-    host: process.env.SMTP_HOST,
-    port: process.env.SMTP_PORT,
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-    from: process.env.SMTP_FROM,
-    to: process.env.NOTIFICATION_EMAIL,
-  },
+export const app = {
+  port: config.app?.port || 3000,
+  url: config.app?.url || 'http://localhost:3000',
 };
+
+export const smtp = {
+  host: config.smtp?.host || '',
+  port: config.smtp?.port || 587,
+  user: config.smtp?.user || '',
+  pass: config.smtp?.pass || '',
+  from: config.smtp?.from || '',
+  to: config.smtp?.notificationEmail || '',
+};
+
+export const teamsWebhookUrl = config.teams?.webhookUrl || '';
 
 // Store & index configuration derived from config.json
 export const storeConfig = {

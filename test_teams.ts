@@ -1,20 +1,16 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
-
-// Load environment variables (SMTP etc.)
-dotenv.config();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Teams webhook now lives in config.json (falls back to env for compatibility)
-let webhookUrl: string | undefined = process.env.TEAMS_WEBHOOK_URL;
+// Teams webhook lives in config.json
+let webhookUrl: string | undefined;
 try {
   const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
-  webhookUrl = config?.teams?.webhookUrl || webhookUrl;
+  webhookUrl = config?.teams?.webhookUrl;
 } catch {
-  /* config.json missing — fall back to env */
+  /* config.json missing */
 }
 
 if (!webhookUrl) {

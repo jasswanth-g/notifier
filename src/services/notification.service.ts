@@ -4,7 +4,7 @@ import * as settingsService from './settings.service';
 import * as logRepo from '../repositories/notificationLog.repository';
 import { withRetry } from '../utils/retry';
 import { getNormalizedEnvKey } from '../utils/env';
-import { env } from '../config/index';
+import { app, smtp, teamsWebhookUrl } from '../config/index';
 import type { Incident, NotificationChannels, Severity } from '../types';
 
 const SEVERITY_COLORS: Record<Severity, string> = {
@@ -86,13 +86,13 @@ async function sendTeams(webhookUrl: string, incident: Incident, customPrefix = 
 }
 
 async function sendEmail(incident: Incident, customPrefix = ''): Promise<boolean> {
-  const { host, port, user, pass, from, to } = env.SMTP;
+  const { host, port, user, pass, from, to } = smtp;
   if (!host || !to) return false;
 
   const transporter = nodemailer.createTransport({
     host,
-    port: parseInt(port || '587'),
-    secure: parseInt(port || '587') === 465,
+    port: Number(port) || 587,
+    secure: Number(port) === 465,
     auth: user && pass ? { user, pass } : undefined,
   });
 
@@ -115,7 +115,7 @@ async function sendEmail(incident: Incident, customPrefix = ''): Promise<boolean
       ${txDisplay ? `<p><strong>Transaction ID:</strong> ${txDisplay}</p>` : ''}
       <p><strong>Detected Time:</strong> ${incident.firstOccurrence}</p>
       ${incident.exception ? `<p><strong>Exception Stack Trace:</strong></p><pre style="background: #f9f9f9; padding: 12px; border-radius: 4px; overflow-x: auto; color: #ef4444;">${incident.exception}</pre>` : ''}
-      <p style="margin-top: 24px; text-align: center;"><a href="${env.APP_URL}" style="background: #2563eb; color: #fff; padding: 8px 16px; text-decoration: none; border-radius: 4px; font-weight: bold;">Go to Incident Log</a></p>
+      <p style="margin-top: 24px; text-align: center;"><a href="${app.url}" style="background: #2563eb; color: #fff; padding: 8px 16px; text-decoration: none; border-radius: 4px; font-weight: bold;">Go to Incident Log</a></p>
     </div>
   `;
 
@@ -158,8 +158,8 @@ export async function dispatch(incident: Incident): Promise<NotificationChannels
   const customPrefix = settings.customMessage || '';
   const notified: NotificationChannels = { teams: false, email: false, simulated: false };
 
-  if (env.TEAMS_WEBHOOK_URL) {
-    notified.teams = await sendTeams(env.TEAMS_WEBHOOK_URL, incident, customPrefix);
+  if (teamsWebhookUrl) {
+    notified.teams = await sendTeams(teamsWebhookUrl, incident, customPrefix);
   }
   notified.email = await sendEmail(incident, customPrefix);
 

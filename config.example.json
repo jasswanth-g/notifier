@@ -6,6 +6,18 @@
   "teams": {
     "webhookUrl": "https://your-teams-or-power-automate-webhook-url"
   },
+  "app": {
+    "port": 3000,
+    "url": "http://localhost:3000"
+  },
+  "smtp": {
+    "host": "",
+    "port": 587,
+    "user": "",
+    "pass": "",
+    "from": "\"Pulse Incident Service\" <noreply@incidents.local>",
+    "notificationEmail": ""
+  },
   "incidentKey": {
     "padding": 6,
     "envPrefixes": {
