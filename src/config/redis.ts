@@ -23,5 +23,10 @@ export async function ping(): Promise<string> {
 }
 
 export async function close(): Promise<void> {
-  if (client && client.isOpen) await client.quit();
+  if (!client || !client.isOpen) return;
+  // Bound the graceful quit so shutdown never hangs
+  await Promise.race([
+    client.quit().catch(() => undefined),
+    new Promise<void>((resolve) => setTimeout(resolve, 1500)),
+  ]);
 }

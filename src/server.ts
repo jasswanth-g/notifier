@@ -27,13 +27,20 @@ async function start(): Promise<void> {
   });
 }
 
-// Graceful shutdown
+// Shutdown — exit immediately so tsx (watch/stop) never has to force-kill.
+// Redis is closed best-effort; per-request writes are already awaited, so
+// there is no in-flight critical state to drain.
+let shuttingDown = false;
+function shutdown(signal: string): void {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`\n[SHUTDOWN] Received ${signal}, exiting...`);
+  redis.close().catch(() => undefined); // best-effort; do not block exit
+  process.exit(0);
+}
+
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.on(signal, async () => {
-    console.log(`\n[SHUTDOWN] Received ${signal}, closing Redis connection...`);
-    await redis.close();
-    process.exit(0);
-  });
+  process.on(signal, () => shutdown(signal));
 }
 
 start();
