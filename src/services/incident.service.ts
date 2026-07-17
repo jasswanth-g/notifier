@@ -56,13 +56,12 @@ export async function report(input: ReportInput): Promise<ReportResult> {
   const environmentKey = getNormalizedEnvKey(input.environment);
   const fingerprint = calculateFingerprint(input.serviceName, input.environment, input.message);
 
-  const activeId = await repo.getActiveId(fingerprint);
+  const activeId = await repo.getActiveId(environmentKey, fingerprint);
   if (activeId) {
-    const existing = await repo.getById(activeId);
+    const existing = await repo.getByIdInEnv(environmentKey, activeId);
     if (existing && existing.status !== 'Resolved') {
-      const prev = { ...existing };
       const updated = applyOccurrence(existing, input, serverNow, eventTime);
-      await repo.save(updated, prev);
+      await repo.save(updated);
       return { incident: updated, deduplicated: true };
     }
   }
@@ -93,11 +92,12 @@ export async function report(input: ReportInput): Promise<ReportResult> {
     lastOccurrence: eventTime,
     createdAt: serverNow,
     updatedAt: serverNow,
+    resolvedAt: null,
     notes: null,
   };
 
-  await repo.save(incident, null);
-  await repo.setActive(fingerprint, id);
+  await repo.save(incident);
+  await repo.setActive(environmentKey, fingerprint, id);
   return { incident, deduplicated: false };
 }
 
@@ -107,8 +107,13 @@ export interface QueryResult {
 }
 
 export async function query({ filters = {}, limit = 50, offset = 0 }: { filters?: QueryFilters; limit?: number; offset?: number }): Promise<QueryResult> {
-  const ids = await repo.candidateIds(filters);
-  let items = await repo.getByIds(ids);
+  // Read only the requested env, or every configured env when none is given.
+  const envs = filters.environmentKey ? [filters.environmentKey] : repo.knownEnvs();
+  let items = (await Promise.all(envs.map((env) => repo.listByEnv(env)))).flat();
+
+  if (filters.serviceName) items = items.filter((i) => i.serviceName === filters.serviceName);
+  if (filters.severity) items = items.filter((i) => i.severity === filters.severity);
+  if (filters.status) items = items.filter((i) => i.status === filters.status);
 
   if (filters.searchText) {
     const s = filters.searchText.toLowerCase();
@@ -139,29 +144,33 @@ export async function updateStatus(id: number, status: Status, notes?: string): 
   const incident = await repo.getById(id);
   if (!incident) return null;
 
-  const prev = { ...incident };
+  const env = incident.environmentKey;
+  const now = new Date().toISOString();
   incident.status = status;
   if (notes !== undefined) incident.notes = notes;
-  incident.updatedAt = new Date().toISOString();
+  incident.updatedAt = now;
+  incident.resolvedAt = status === 'Resolved' ? now : null;
 
-  await repo.save(incident, prev);
+  await repo.save(incident);
 
-  // Keep the dedup index consistent with the new status
   if (status === 'Resolved') {
-    await repo.clearActive(incident.fingerprint);
+    // Stop deduplicating into it, and let it self-clear after the retention TTL.
+    await repo.clearActive(env, incident.fingerprint);
+    await repo.expireRecord(env, incident.id);
   } else {
-    await repo.setActive(incident.fingerprint, incident.id);
+    // Re-opened: keep it active and remove any pending expiry.
+    await repo.setActive(env, incident.fingerprint, incident.id);
+    await repo.persistRecord(env, incident.id);
   }
   return incident;
 }
 
 export async function metadata(): Promise<{ services: string[]; environments: string[] }> {
-  const ids = await repo.allIds();
-  const items = await repo.getByIds(ids);
-  return {
-    services: [...new Set(items.map((i) => i.serviceName))].sort(),
-    environments: [...new Set(items.map((i) => i.environmentKey))].sort(),
-  };
+  const environments = repo.knownEnvs();
+  // Derive the service list from live incidents (no maintained set).
+  const items = (await Promise.all(environments.map((env) => repo.listByEnv(env)))).flat();
+  const services = [...new Set(items.map((i) => i.serviceName))].sort();
+  return { services, environments: [...environments].sort() };
 }
 
 export async function count(): Promise<number> {

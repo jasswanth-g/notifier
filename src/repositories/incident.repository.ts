@@ -1,86 +1,100 @@
-// Incident persistence + index maintenance in Redis. No business logic here.
+// Incident persistence in Redis, namespaced per environment. Everything for an
+// environment lives under `pulse:<env>:…`:
+//   pulse:<env>:incident:<id>        — the record (JSON); gets a TTL on resolve
+//   pulse:<env>:index                — order index (sorted set by lastOccurrence)
+//   pulse:<env>:active:<fingerprint> — dedup pointer
+// The set of environments comes from config (not a maintained set), and there
+// are NO secondary filter/service sets — filtering + metadata are derived in the
+// service layer — so a resolved incident's TTL cleans it up with no orphans.
 import { getClient } from '../config/redis';
 import { k } from '../utils/keys';
-import { storeConfig } from '../config/index';
-import type { Incident, QueryFilters } from '../types';
+import { environments, retention } from '../config/index';
+import type { Incident } from '../types';
 
-const { order, dedup, filterFields } = storeConfig;
+// --- key helpers ---
+const recordKey = (env: string, id: number | string) => k(env, 'incident', id);
+const indexKey = (env: string) => k(env, 'index');
+const activeKey = (env: string, fingerprint: string) => k(env, 'active', fingerprint);
 
-// --- id / key counters ---
+// --- counters (global, so ids are unique across envs) ---
 export async function nextId(): Promise<number> {
   return getClient().incr(k('incidents', 'seq'));
 }
-
 export async function nextKeySeq(prefix: string, year: number | string): Promise<number> {
   return getClient().incr(k('incidentkey', 'seq', prefix, String(year)));
 }
 
-// --- persistence + indices ---
-export async function save(incident: Incident, prev: Incident | null): Promise<void> {
+// --- persistence ---
+export async function save(incident: Incident): Promise<void> {
   const client = getClient();
-  await client.set(k('incident', incident.id), JSON.stringify(incident));
-
-  // Order index (sorted set by lastOccurrence)
-  const score = new Date(incident.lastOccurrence).getTime();
-  await client.zAdd(k(order.key), [{ score, value: String(incident.id) }]);
-
-  // Secondary filter indices (one set per field value)
-  const current = incident as unknown as Record<string, unknown>;
-  const previous = prev as unknown as Record<string, unknown> | null;
-  for (const field of filterFields) {
-    const newVal = current[field];
-    const oldVal = previous ? previous[field] : undefined;
-    if (oldVal !== undefined && oldVal !== null && oldVal !== '' && oldVal !== newVal) {
-      await client.sRem(k('idx', field, String(oldVal)), String(incident.id));
-    }
-    if (newVal !== undefined && newVal !== null && newVal !== '') {
-      await client.sAdd(k('idx', field, String(newVal)), String(incident.id));
-    }
-  }
+  const env = incident.environmentKey;
+  await client.set(recordKey(env, incident.id), JSON.stringify(incident));
+  await client.zAdd(indexKey(env), [
+    { score: new Date(incident.lastOccurrence).getTime(), value: String(incident.id) },
+  ]);
 }
 
-export async function getById(id: number | string): Promise<Incident | null> {
-  const raw = await getClient().get(k('incident', id));
+export async function getByIdInEnv(env: string, id: number | string): Promise<Incident | null> {
+  const raw = await getClient().get(recordKey(env, id));
   return raw ? (JSON.parse(raw) as Incident) : null;
 }
 
-export async function getByIds(ids: string[]): Promise<Incident[]> {
-  if (!ids.length) return [];
-  const raws = await getClient().mGet(ids.map((id) => k('incident', id)));
-  return raws.filter((r): r is string => r !== null).map((r) => JSON.parse(r) as Incident);
+/** Look up an incident by id across the configured envs (for id-only routes). */
+export async function getById(id: number | string): Promise<Incident | null> {
+  if (!environments.length) return null;
+  const raws = await getClient().mGet(environments.map((e) => recordKey(e, id)));
+  const raw = raws.find((r): r is string => r !== null);
+  return raw ? (JSON.parse(raw) as Incident) : null;
 }
 
-// --- dedup index ---
-export async function getActiveId(fingerprint: string): Promise<string | null> {
-  return getClient().get(k(dedup.key, fingerprint));
+// --- dedup (per env) ---
+export async function getActiveId(env: string, fingerprint: string): Promise<string | null> {
+  return getClient().get(activeKey(env, fingerprint));
+}
+export async function setActive(env: string, fingerprint: string, id: number | string): Promise<void> {
+  await getClient().set(activeKey(env, fingerprint), String(id));
+}
+export async function clearActive(env: string, fingerprint: string): Promise<void> {
+  await getClient().del(activeKey(env, fingerprint));
 }
 
-export async function setActive(fingerprint: string, id: number | string): Promise<void> {
-  await getClient().set(k(dedup.key, fingerprint), String(id));
+// --- retention: resolved incidents self-clear via a record TTL ---
+export async function expireRecord(env: string, id: number | string): Promise<void> {
+  await getClient().expire(recordKey(env, id), retention.resolvedHours * 3600);
 }
-
-export async function clearActive(fingerprint: string): Promise<void> {
-  await getClient().del(k(dedup.key, fingerprint));
+export async function persistRecord(env: string, id: number | string): Promise<void> {
+  await getClient().persist(recordKey(env, id));
 }
 
 // --- querying ---
-export async function candidateIds(filters: QueryFilters): Promise<string[]> {
-  const client = getClient();
-  const setKeys: string[] = [];
-  if (filters.serviceName) setKeys.push(k('idx', 'serviceName', filters.serviceName));
-  if (filters.environmentKey) setKeys.push(k('idx', 'environmentKey', filters.environmentKey));
-  if (filters.severity) setKeys.push(k('idx', 'severity', filters.severity));
-  if (filters.status) setKeys.push(k('idx', 'status', filters.status));
-
-  if (setKeys.length === 1) return client.sMembers(setKeys[0]);
-  if (setKeys.length > 1) return client.sInter(setKeys);
-  return client.zRange(k(order.key), 0, -1);
+/** Environments this instance serves (from config). */
+export function knownEnvs(): string[] {
+  return environments;
 }
 
-export async function allIds(): Promise<string[]> {
-  return getClient().zRange(k(order.key), 0, -1);
+/**
+ * All incidents in an env, self-healing: ids whose record has expired (TTL)
+ * are pruned from the order index so counts and listings stay clean.
+ */
+export async function listByEnv(env: string): Promise<Incident[]> {
+  const client = getClient();
+  const ids = await client.zRange(indexKey(env), 0, -1);
+  if (!ids.length) return [];
+
+  const raws = await client.mGet(ids.map((id) => recordKey(env, id)));
+  const items: Incident[] = [];
+  const stale: string[] = [];
+  ids.forEach((id, i) => {
+    const raw = raws[i];
+    if (raw) items.push(JSON.parse(raw) as Incident);
+    else stale.push(id);
+  });
+  if (stale.length) await client.zRem(indexKey(env), stale);
+  return items;
 }
 
 export async function count(): Promise<number> {
-  return getClient().zCard(k(order.key));
+  const client = getClient();
+  const counts = await Promise.all(knownEnvs().map((e) => client.zCard(indexKey(e))));
+  return counts.reduce((sum, c) => sum + c, 0);
 }

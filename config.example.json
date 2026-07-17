@@ -3,9 +3,6 @@
     "url": "rediss://default:your-password@your-host.example.com:6379",
     "keyPrefix": "pulse"
   },
-  "teams": {
-    "webhookUrl": "https://your-teams-or-power-automate-webhook-url"
-  },
   "app": {
     "port": 3000,
     "url": "http://localhost:3000"
@@ -39,5 +36,9 @@
     "filter": {
       "fields": ["serviceName", "environmentKey", "severity", "status"]
     }
+  },
+  "environments": ["testing", "development", "staging", "production"],
+  "retention": {
+    "resolvedHours": 24
   }
 }

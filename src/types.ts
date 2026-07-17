@@ -23,6 +23,8 @@ export interface Incident {
   lastOccurrence: string;
   createdAt: string;
   updatedAt: string;
+  /** When the incident was moved to Resolved; drives retention cleanup. Null otherwise. */
+  resolvedAt?: string | null;
   notes: string | null;
 }
 
@@ -56,6 +58,8 @@ export interface QueryFilters {
 
 export interface EnvSettings {
   notificationsEnabled: boolean;
+  /** Per-env Teams incoming-webhook URL. Empty → falls back to the global config webhook. */
+  teamsWebhookUrl: string;
   customMessage: string;
 }
 

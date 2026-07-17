@@ -8,7 +8,6 @@ const ROOT = path.join(__dirname, '..', '..');
 
 interface AppConfig {
   redis: { url: string; keyPrefix?: string };
-  teams?: { webhookUrl?: string };
   app?: { port?: number; url?: string };
   smtp?: { host?: string; port?: number; user?: string; pass?: string; from?: string; notificationEmail?: string };
   incidentKey?: { padding?: number; envPrefixes?: Record<string, string> };
@@ -17,6 +16,8 @@ interface AppConfig {
     dedup?: { key: string; field: string };
     filter?: { fields: string[] };
   };
+  environments?: string[];
+  retention?: { resolvedHours?: number };
 }
 
 export const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8')) as AppConfig;
@@ -40,7 +41,20 @@ export const smtp = {
   to: config.smtp?.notificationEmail || '',
 };
 
-export const teamsWebhookUrl = config.teams?.webhookUrl || '';
+// The environments this Pulse instance serves — used to enumerate the per-env
+// key namespaces (pulse:<env>:…) when querying and for id lookups.
+export const environments: string[] = config.environments ?? [
+  'testing',
+  'development',
+  'staging',
+  'production',
+];
+
+// A resolved incident is given this TTL (hours) and self-clears from Redis when
+// it lapses — i.e. it's gone by the next day. Default 24h.
+export const retention = {
+  resolvedHours: config.retention?.resolvedHours ?? 24,
+};
 
 // Store & index configuration derived from config.json
 export const storeConfig = {

@@ -4,7 +4,7 @@ import * as settingsService from './settings.service';
 import * as logRepo from '../repositories/notificationLog.repository';
 import { withRetry } from '../utils/retry';
 import { getNormalizedEnvKey } from '../utils/env';
-import { app, smtp, teamsWebhookUrl } from '../config/index';
+import { app, smtp } from '../config/index';
 import type { Incident, NotificationChannels, Severity } from '../types';
 
 const SEVERITY_COLORS: Record<Severity, string> = {
@@ -146,7 +146,7 @@ export async function dispatch(incident: Incident): Promise<NotificationChannels
   }
 
   const envKey = incident.environmentKey || getNormalizedEnvKey(incident.environment);
-  const settings = (await settingsService.get())[envKey] || { notificationsEnabled: false, customMessage: '' };
+  const settings = (await settingsService.get())[envKey] || { notificationsEnabled: false, teamsWebhookUrl: '', customMessage: '' };
 
   if (!settings.notificationsEnabled) {
     console.log(`[NOTIFIER] Notifications are disabled for environment '${envKey}'. Alert suppressed.`);
@@ -158,8 +158,9 @@ export async function dispatch(incident: Incident): Promise<NotificationChannels
   const customPrefix = settings.customMessage || '';
   const notified: NotificationChannels = { teams: false, email: false, simulated: false };
 
-  if (teamsWebhookUrl) {
-    notified.teams = await sendTeams(teamsWebhookUrl, incident, customPrefix);
+  // Send only to this environment's configured webhook — no global fallback.
+  if (settings.teamsWebhookUrl) {
+    notified.teams = await sendTeams(settings.teamsWebhookUrl, incident, customPrefix);
   }
   notified.email = await sendEmail(incident, customPrefix);
 

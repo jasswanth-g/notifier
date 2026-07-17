@@ -2,7 +2,6 @@
 import type { Request, Response } from 'express';
 import * as redis from '../config/redis';
 import * as incidentService from '../services/incident.service';
-import { teamsWebhookUrl } from '../config/index';
 
 export async function health(req: Request, res: Response): Promise<void> {
   let redisOk = false;
@@ -18,7 +17,6 @@ export async function health(req: Request, res: Response): Promise<void> {
     status: redisOk ? 'ok' : 'degraded',
     redis: redisOk,
     incidents,
-    webhookConfigured: !!teamsWebhookUrl,
     uptime: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
   });

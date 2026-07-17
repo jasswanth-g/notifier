@@ -7,18 +7,22 @@ export function defaultSettings(): Settings {
   return {
     production: {
       notificationsEnabled: true,
+      teamsWebhookUrl: '',
       customMessage: '[PROD ALERT] Attention: A critical error was detected in Production!',
     },
     staging: {
       notificationsEnabled: false,
+      teamsWebhookUrl: '',
       customMessage: '[STAGING ALERT] Pre-production exception logged.',
     },
     testing: {
       notificationsEnabled: false,
+      teamsWebhookUrl: '',
       customMessage: '[TEST ALERT] Standard testing exception logged.',
     },
     development: {
       notificationsEnabled: false,
+      teamsWebhookUrl: '',
       customMessage: '[DEV ALERT] Local development stack trace logged.',
     },
   };
